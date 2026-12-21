@@ -172,6 +172,17 @@ class _ToolTipWidgetState extends State<ToolTipWidget>
     if (!widget.disableOpacityAnimation) _opacityAnimationController.forward();
   }
 
+  /// The area the tooltip may use: the root overlay minus the system bar at
+  /// the bottom, so an edge-to-edge app doesn't place it under the nav bar.
+  Size _tooltipBounds(BuildContext context) {
+    final rootSize =
+        widget.showcaseController.rootWidgetSize ?? MediaQuery.sizeOf(context);
+    return Size(
+      rootSize.width,
+      rootSize.height - MediaQuery.viewPaddingOf(context).bottom,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Calculate the target position and size
@@ -284,8 +295,7 @@ class _ToolTipWidgetState extends State<ToolTipWidget>
         targetPosition: targetPosition,
         targetSize: targetSize,
         position: widget.tooltipPosition,
-        screenSize: widget.showcaseController.rootWidgetSize ??
-            MediaQuery.sizeOf(context),
+        screenSize: _tooltipBounds(context),
         hasArrow: widget.showArrow,
         targetPadding: widget.targetPadding,
         scaleAlignment: widget.scaleAnimationAlignment,
